@@ -191,6 +191,76 @@ vercel deploy
 
 Ensure all required environment variables are set in your deployment environment.
 
+## Product Catalog
+
+The product catalog system supports a marketplace-style product listing with categories, tags, collections, and comprehensive product information.
+
+### Database Schema
+
+- **Product** - Core product entity with pricing, SEO, and status
+- **Category** - Hierarchical categories with parent/child support
+- **Tag** - Flexible tagging system for products
+- **Collection** - Curated product collections (Featured, Best Sellers, etc.)
+- **ProductImage** - Multiple images per product with sort order
+- **ProductFile** - Downloadable files (Excel, PDF, Video, etc.)
+- **ProductVersion** - Version history with changelog
+- **ProductLicense** - License types (Personal, Commercial, Enterprise, etc.)
+- **ProductFAQ** - Frequently asked questions per product
+- **ProductReview** - User reviews with approval workflow
+- **Wishlist** - User wishlists
+- **Cart** - Shopping cart with items
+- **ProductDownload** - Download tracking
+
+### Product Status & Visibility
+
+- **Status**: DRAFT, PUBLISHED, ARCHIVED, DELETED
+- **Visibility**: PUBLIC, PRIVATE, UNLISTED
+
+### Pages
+
+- `/products` - Product listing with filters, search, and pagination
+- `/product/[slug]` - Product detail page with gallery, FAQ, and related products
+
+### Components
+
+- `ProductCard` - Reusable product card for listings
+- `ProductGrid` - Responsive grid layout for products
+- `ProductGallery` - Image gallery with navigation
+- `CategoryBadge` - Category badge with link
+- `PriceTag` - Price display with discount calculation
+- `VersionBadge` - Version badge
+- `SearchBar` - Search input with debounce
+- `FilterSidebar` - Category, tag, and sort filters
+- `FAQAccordion` - Expandable FAQ sections
+- `FeatureList` - Checkmark feature list
+- `EmptyProductState` - Empty state with search
+
+### Seeding
+
+```bash
+# Seed products, categories, tags, and collections
+DATABASE_URL="postgresql://user:password@localhost:5432/analytics_hub?schema=public" pnpm db:seed-products
+```
+
+### Adding New Products
+
+Products can be added through the admin interface (coming in Sprint 4) or directly via Prisma Studio:
+
+```bash
+pnpm db:studio
+```
+
+### Search & Filter
+
+The product search supports:
+
+- Full-text search across title and description
+- Category filtering
+- Tag filtering
+- Price range filtering
+- Sort options (newest, popular, price, rating, name)
+- Pagination (12 products per page)
+
 ## License
 
 Proprietary - All rights reserved.
