@@ -7,10 +7,10 @@ Analytics-as-a-Service Platform built with Next.js 15, TypeScript, Tailwind CSS,
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **UI Components**: shadcn/ui
+- **UI Components**: shadcn/ui (base-nova)
 - **ORM**: Prisma
 - **Database**: PostgreSQL
-- **Auth**: Auth.js (NextAuth)
+- **Auth**: Auth.js (NextAuth v5)
 - **Package Manager**: pnpm
 - **Linting**: ESLint
 - **Formatting**: Prettier
@@ -39,13 +39,13 @@ cp .env.example .env
 
 ```bash
 # Generate Prisma Client
-pnpm db:generate
+DATABASE_URL="postgresql://user:password@localhost:5432/analytics_hub?schema=public" pnpm db:generate
 
-# Run migrations
+# Create and push schema to database
 pnpm db:push
 
-# Seed the database
-pnpm db:seed
+# Seed the database with initial roles and admin user
+DATABASE_URL="postgresql://user:password@localhost:5432/analytics_hub?schema=public" pnpm db:seed
 ```
 
 ### Development
@@ -57,25 +57,60 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Authentication
+
+The application uses Auth.js (NextAuth v5) with Credentials Provider for email/password authentication.
+
+### Default Admin User
+
+After seeding the database:
+
+- **Email**: admin@analyticshub.io
+- **Password**: admin123456
+
+### Roles
+
+The system includes the following roles (in order of hierarchy):
+
+- `SUPER_ADMIN` - Full system access
+- `ADMIN` - Management access
+- `CREATOR` - Content publishing access
+- `PREMIUM_MEMBER` - Advanced features access
+- `MEMBER` - Standard member access
+- `GUEST` - Limited access
+
+### Protected Routes
+
+- `/dashboard/*` - Requires authentication
+- `/login` - Redirects to dashboard if already authenticated
+- `/register` - Redirects to dashboard if already authenticated
+
 ## Project Structure
 
 ```
 src/
   app/                    # Next.js App Router pages
-    (auth)/               # Authentication routes
-    (dashboard)/          # Dashboard routes
     api/                  # API routes
+      auth/               # Auth.js API routes
+    dashboard/            # Dashboard pages (protected)
+      profile/            # User profile
+      settings/           # User settings
+    login/                # Login page
+    register/             # Registration page
+    forgot-password/      # Forgot password page
+    reset-password/       # Reset password page
   components/
-    layout/               # Layout components (Header, Footer, etc.)
-    shared/               # Shared components (ErrorBoundary, LoadingSkeleton)
+    auth/                 # Auth components (AuthCard, AuthLayout, ProtectedRoute)
+    layout/               # Layout components (Header, Footer, Container, Section)
+    shared/               # Shared components (ErrorBoundary, LoadingSkeleton, etc.)
     ui/                   # shadcn/ui components
+  config/                 # Configuration files (db, env, auth)
   features/               # Feature-based modules
   hooks/                  # Custom React hooks
   lib/                    # Utility functions and helpers
   providers/              # React context providers
-  config/                 # Configuration files
   prisma/                 # Prisma schema and migrations
-  services/               # Service layer (API calls, business logic)
+  services/               # Service layer
   types/                  # TypeScript type definitions
   utils/                  # Utility functions
   constants/              # Application constants
@@ -121,6 +156,19 @@ src/
 - Use shadcn/ui components as building blocks
 - Maintain consistent spacing and typography
 
+## Environment Variables
+
+| Variable               | Description                       | Required         |
+| ---------------------- | --------------------------------- | ---------------- |
+| `DATABASE_URL`         | PostgreSQL connection string      | Yes              |
+| `AUTH_SECRET`          | Auth.js secret key (min 32 chars) | Yes (production) |
+| `AUTH_URL`             | Application URL                   | Yes              |
+| `NEXT_PUBLIC_APP_URL`  | Public application URL            | Yes              |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID            | No               |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret        | No               |
+| `RESEND_API_KEY`       | Resend email API key              | No               |
+| `RESEND_FROM_EMAIL`    | From email for notifications      | No               |
+
 ## Branch Strategy
 
 - `main` - Production branch
@@ -141,12 +189,7 @@ vercel deploy
 
 ### Environment Variables
 
-Ensure all required environment variables are set in your deployment environment:
-
-- `DATABASE_URL` - PostgreSQL connection string
-- `AUTH_SECRET` - Auth.js secret key
-- `AUTH_URL` - Application URL
-- `NEXT_PUBLIC_APP_URL` - Public application URL
+Ensure all required environment variables are set in your deployment environment.
 
 ## License
 

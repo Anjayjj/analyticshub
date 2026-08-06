@@ -26,21 +26,35 @@ async function main() {
       create: { name: "analytics:read", description: "Read analytics data" },
     }),
     prisma.permission.upsert({
+      where: { name: "analytics:write" },
+      update: {},
+      create: { name: "analytics:write", description: "Write analytics data" },
+    }),
+    prisma.permission.upsert({
       where: { name: "admin:access" },
       update: {},
       create: { name: "admin:access", description: "Access admin panel" },
     }),
+    prisma.permission.upsert({
+      where: { name: "content:manage" },
+      update: {},
+      create: { name: "content:manage", description: "Manage content" },
+    }),
+    prisma.permission.upsert({
+      where: { name: "billing:manage" },
+      update: {},
+      create: { name: "billing:manage", description: "Manage billing" },
+    }),
   ]);
 
-  await prisma.role.upsert({
-    where: { name: "USER" },
+  const superAdminRole = await prisma.role.upsert({
+    where: { name: "SUPER_ADMIN" },
     update: {},
     create: {
-      name: "USER",
-      description: "Standard user role",
-      permissions: {
-        connect: permissions.filter((p) => p.name === "user:read" || p.name === "analytics:read"),
-      },
+      name: "SUPER_ADMIN",
+      description: "Super administrator with full system access",
+      isSystem: true,
+      permissions: { connect: permissions },
     },
   });
 
@@ -49,23 +63,61 @@ async function main() {
     update: {},
     create: {
       name: "ADMIN",
-      description: "Administrator role",
+      description: "Administrator with management access",
+      isSystem: true,
       permissions: {
-        connect: permissions,
+        connect: permissions.filter((p) => p.name !== "billing:manage"),
       },
     },
   });
 
   await prisma.role.upsert({
-    where: { name: "SUPER_ADMIN" },
+    where: { name: "CREATOR" },
     update: {},
     create: {
-      name: "SUPER_ADMIN",
-      description: "Super administrator role",
-      isSystem: true,
+      name: "CREATOR",
+      description: "Content creator with publishing access",
       permissions: {
-        connect: permissions,
+        connect: permissions.filter((p) =>
+          ["user:read", "analytics:read", "analytics:write", "content:manage"].includes(p.name)
+        ),
       },
+    },
+  });
+
+  await prisma.role.upsert({
+    where: { name: "PREMIUM_MEMBER" },
+    update: {},
+    create: {
+      name: "PREMIUM_MEMBER",
+      description: "Premium member with advanced features",
+      permissions: {
+        connect: permissions.filter((p) =>
+          ["user:read", "analytics:read", "analytics:write"].includes(p.name)
+        ),
+      },
+    },
+  });
+
+  await prisma.role.upsert({
+    where: { name: "MEMBER" },
+    update: {},
+    create: {
+      name: "MEMBER",
+      description: "Standard member",
+      permissions: {
+        connect: permissions.filter((p) => p.name === "user:read" || p.name === "analytics:read"),
+      },
+    },
+  });
+
+  await prisma.role.upsert({
+    where: { name: "GUEST" },
+    update: {},
+    create: {
+      name: "GUEST",
+      description: "Guest with limited access",
+      permissions: { connect: [] },
     },
   });
 
@@ -78,7 +130,7 @@ async function main() {
       email: "admin@analyticshub.io",
       name: "Admin User",
       password: hashedPassword,
-      roleId: (await prisma.role.findUnique({ where: { name: "SUPER_ADMIN" } }))!.id,
+      roleId: superAdminRole.id,
       isActive: true,
     },
   });

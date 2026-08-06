@@ -1,6 +1,7 @@
 "use client";
 
+import { SessionProvider } from "next-auth/react";
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Auth.js implementation will be added in Sprint 2
-  return <>{children}</>;
+  return <SessionProvider>{children}</SessionProvider>;
 }

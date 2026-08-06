@@ -36,14 +36,21 @@ export const ROUTES = {
   PRICING: "/pricing",
   LOGIN: "/login",
   REGISTER: "/register",
+  FORGOT_PASSWORD: "/forgot-password",
+  RESET_PASSWORD: "/reset-password",
   DASHBOARD: "/dashboard",
+  DASHBOARD_PROFILE: "/dashboard/profile",
+  DASHBOARD_SETTINGS: "/dashboard/settings",
   ADMIN: "/admin",
 } as const;
 
 export const ROLES = {
-  USER: "USER",
-  ADMIN: "ADMIN",
   SUPER_ADMIN: "SUPER_ADMIN",
+  ADMIN: "ADMIN",
+  CREATOR: "CREATOR",
+  PREMIUM_MEMBER: "PREMIUM_MEMBER",
+  MEMBER: "MEMBER",
+  GUEST: "GUEST",
 } as const;
 
 export const PERMISSIONS = {
@@ -52,3 +59,20 @@ export const PERMISSIONS = {
   DELETE: "delete",
   ADMIN: "admin",
 } as const;
+
+export const ROLE_HIERARCHY: Record<string, number> = {
+  [ROLES.SUPER_ADMIN]: 5,
+  [ROLES.ADMIN]: 4,
+  [ROLES.CREATOR]: 3,
+  [ROLES.PREMIUM_MEMBER]: 2,
+  [ROLES.MEMBER]: 1,
+  [ROLES.GUEST]: 0,
+};
+
+export function hasRole(userRole: string, requiredRole: string): boolean {
+  return (ROLE_HIERARCHY[userRole] || 0) >= (ROLE_HIERARCHY[requiredRole] || 0);
+}
+
+export function canAccess(userRole: string, allowedRoles: string[]): boolean {
+  return allowedRoles.some((role) => hasRole(userRole, role));
+}

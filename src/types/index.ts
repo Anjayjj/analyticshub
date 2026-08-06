@@ -3,7 +3,11 @@ export interface User {
   email: string;
   name: string | null;
   image: string | null;
-  role: Role;
+  role: {
+    id: string;
+    name: string;
+    description: string | null;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -28,6 +32,8 @@ export interface AuditLog {
   entityId: string | null;
   userId: string | null;
   metadata: Record<string, unknown>;
+  ipAddress: string | null;
+  userAgent: string | null;
   createdAt: Date;
 }
 
@@ -45,4 +51,19 @@ export interface PaginatedResponse<T> extends ApiResponse<T[]> {
     total: number;
     totalPages: number;
   };
+}
+
+export interface AuthSession {
+  user: {
+    id: string;
+    email: string;
+    name?: string | null;
+    image?: string | null;
+    role?: {
+      id: string;
+      name: string;
+      description: string | null;
+    };
+  };
+  expires: string;
 }
