@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { LandingFooter } from "@/components/landing/footer";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 
@@ -81,9 +81,9 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <div className="flex min-h-screen flex-col">
-              <Header />
+              <LandingNavbar />
               <main className="flex-1">{children}</main>
-              <Footer />
+              <LandingFooter />
             </div>
           </AuthProvider>
         </ThemeProvider>

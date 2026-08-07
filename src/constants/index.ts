@@ -38,6 +38,7 @@ export const ROUTES = {
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
+  PRODUCTS: "/products",
   DASHBOARD: "/dashboard",
   DASHBOARD_PROFILE: "/dashboard/profile",
   DASHBOARD_SETTINGS: "/dashboard/settings",
