@@ -1,5 +1,5 @@
 import { SectionHeader } from "@/components/dashboard/section-header";
-import { EmptyState } from "@/components/dashboard/empty-state";
+import { EmptyState } from "@/components/shared/empty-state";
 import { FileText } from "lucide-react";
 
 export default function DashboardLicensesPage() {
@@ -9,13 +9,11 @@ export default function DashboardLicensesPage() {
         title="Licenses"
         description="Manage your software licenses and activations."
       />
-      <div className="border-border bg-card rounded-xl border">
-        <EmptyState
-          icon={FileText}
-          title="No licenses yet"
-          description="Your licenses will appear here after you purchase a product."
-        />
-      </div>
+      <EmptyState
+        icon={<FileText className="text-muted-foreground h-12 w-12" />}
+        title="No licenses yet"
+        description="Your licenses will appear here after you purchase a product."
+      />
     </div>
   );
 }

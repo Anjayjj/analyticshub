@@ -5,23 +5,38 @@ import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface FAQItem {
+export interface FAQItem {
   id: string;
   question: string;
   answer: string;
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 interface FAQAccordionProps {
   items: FAQItem[];
+  filterActive?: boolean;
   className?: string;
 }
 
-export function FAQAccordion({ items, className }: FAQAccordionProps) {
+export function FAQAccordion({ items, filterActive = false, className }: FAQAccordionProps) {
   const [openId, setOpenId] = useState<string | null>(null);
 
+  let displayItems = items;
+
+  if (filterActive) {
+    displayItems = items
+      .filter((item) => item.isActive !== false)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  }
+
+  if (displayItems.length === 0) {
+    return null;
+  }
+
   return (
-    <div className={cn("space-y-3", className)}>
-      {items.map((item) => (
+    <div className={cn("space-y-2", className)}>
+      {displayItems.map((item) => (
         <div
           key={item.id}
           className="border-border bg-card overflow-hidden rounded-2xl border transition-colors"

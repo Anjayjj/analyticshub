@@ -2,8 +2,9 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants";
 import { SectionHeader } from "@/components/dashboard/section-header";
-import { EmptyState } from "@/components/dashboard/empty-state";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Heart } from "lucide-react";
+import Link from "next/link";
 
 export default async function DashboardFavoritesPage() {
   const session = await auth();
@@ -16,14 +17,19 @@ export default async function DashboardFavoritesPage() {
     <div className="space-y-6">
       <SectionHeader title="Favorites" description="Templates you've saved for later." />
 
-      <div className="border-border bg-card rounded-xl border">
-        <EmptyState
-          icon={Heart}
-          title="No favorites yet"
-          description="Save templates you like to access them quickly later."
-          action={{ label: "Explore Templates", href: ROUTES.PRODUCTS }}
-        />
-      </div>
+      <EmptyState
+        icon={<Heart className="text-muted-foreground h-12 w-12" />}
+        title="No favorites yet"
+        description="Save templates you like to access them quickly later."
+        action={
+          <Link
+            href={ROUTES.PRODUCTS}
+            className="bg-primary text-primary-foreground hover:bg-primary/80 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+          >
+            Explore Templates
+          </Link>
+        }
+      />
     </div>
   );
 }

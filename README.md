@@ -274,18 +274,18 @@ The customer portal provides a premium, modern dashboard experience for authenti
 
 ### Routes
 
-| Route | Description |
-|-------|-------------|
-| `/dashboard` | Overview with stats, membership, and activity |
-| `/dashboard/templates` | My Templates management |
-| `/dashboard/downloads` | Download history |
-| `/dashboard/favorites` | Saved favorites |
-| `/dashboard/orders` | Orders (placeholder) |
-| `/dashboard/licenses` | Licenses (placeholder) |
-| `/dashboard/support` | Support center (placeholder) |
-| `/dashboard/learning` | Learning center (placeholder) |
-| `/dashboard/profile` | Profile settings |
-| `/dashboard/settings` | Account settings with tabs |
+| Route                  | Description                                   |
+| ---------------------- | --------------------------------------------- |
+| `/dashboard`           | Overview with stats, membership, and activity |
+| `/dashboard/templates` | My Templates management                       |
+| `/dashboard/downloads` | Download history                              |
+| `/dashboard/favorites` | Saved favorites                               |
+| `/dashboard/orders`    | Orders (placeholder)                          |
+| `/dashboard/licenses`  | Licenses (placeholder)                        |
+| `/dashboard/support`   | Support center (placeholder)                  |
+| `/dashboard/learning`  | Learning center (placeholder)                 |
+| `/dashboard/profile`   | Profile settings                              |
+| `/dashboard/settings`  | Account settings with tabs                    |
 
 ### Components
 
@@ -312,6 +312,45 @@ The customer portal provides a premium, modern dashboard experience for authenti
 - Subtle borders and shadows
 - Dark mode support
 - Keyboard navigation and ARIA labels
+
+## Engineering Constitution
+
+The Engineering Constitution is the single source of truth for all technical decisions in AnalyticsHub.
+
+### Core Principles
+
+1. **Feature-First Architecture** - All code organized by feature in `src/features/`
+2. **Server Components First** - Default to Server Components, use `"use client"` only when necessary
+3. **Single Responsibility** - Each component/function does one thing well
+4. **Reusability** - Extract components used more than twice
+5. **Type Safety** - Strict TypeScript, no `any` without justification
+6. **Security First** - Validate all inputs, never trust client data
+7. **Performance** - Optimize for Core Web Vitals, use lazy loading
+8. **Accessibility** - Keyboard navigation, ARIA labels, semantic HTML
+
+### Key Documents
+
+| Document | Purpose |
+|----------|---------|
+| `ENGINEERING_CONSTITUTION.md` | Core principles and rules |
+| `docs/CODING_STANDARDS.md` | TypeScript, naming, formatting |
+| `docs/FOLDER_STANDARD.md` | Project structure and organization |
+| `docs/COMPONENT_STANDARD.md` | Component design and reusability |
+| `docs/DATABASE_GUIDELINE.md` | Schema, migrations, indexing |
+| `docs/API_GUIDELINE.md` | REST conventions, validation, error handling |
+| `docs/DEVELOPMENT_CHECKLIST.md` | Pre-merge checklist |
+| `docs/TECHNICAL_DEBT.md` | Known issues and remediation plan |
+| `.github/PULL_REQUEST_TEMPLATE.md` | PR template with checklist |
+| `.github/ISSUE_TEMPLATE.md` | Issue templates for bugs, features, tasks |
+
+### Enforcement
+
+All pull requests must comply with the Engineering Constitution. The PR template includes a comprehensive checklist covering:
+- Code quality and duplication
+- TypeScript type safety
+- Performance and accessibility
+- Security and validation
+- Documentation
 
 ## License
 

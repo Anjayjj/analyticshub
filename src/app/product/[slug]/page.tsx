@@ -7,7 +7,7 @@ import { ProductGrid } from "@/components/products/product-grid";
 import { PriceTag } from "@/components/products/price-tag";
 import { VersionBadge } from "@/components/products/version-badge";
 import { CategoryBadge } from "@/components/products/category-badge";
-import { FAQAccordion } from "@/components/products/faq-accordion";
+import { FAQAccordion } from "@/components/shared/faq-accordion";
 import { FeatureList } from "@/components/products/feature-list";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -167,7 +167,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {product.faqs.length > 0 && (
           <div className="mt-16">
             <h2 className="mb-6 text-2xl font-bold">Frequently Asked Questions</h2>
-            <FAQAccordion items={product.faqs} />
+            <FAQAccordion items={product.faqs} filterActive />
           </div>
         )}
 

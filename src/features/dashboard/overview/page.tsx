@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SectionHeader } from "@/components/dashboard/section-header";
-import { EmptyState } from "@/components/dashboard/empty-state";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Package, Download, Heart, Activity, Crown, FileCheck, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -114,10 +114,17 @@ export default async function DashboardOverviewPage() {
       <div className="border-border bg-card rounded-xl border p-6">
         <h3 className="mb-4 text-lg font-semibold">Recent Activity</h3>
         <EmptyState
-          icon={Activity}
+          icon={<Activity className="text-muted-foreground h-12 w-12" />}
           title="No recent activity"
           description="Start exploring templates to see your activity here."
-          action={{ label: "Explore Templates", href: ROUTES.PRODUCTS }}
+          action={
+            <Link
+              href={ROUTES.PRODUCTS}
+              className="bg-primary text-primary-foreground hover:bg-primary/80 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+            >
+              Explore Templates
+            </Link>
+          }
         />
       </div>
     </div>

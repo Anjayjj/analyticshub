@@ -4,7 +4,7 @@ import { SectionTitle } from "@/components/landing/section-title";
 import { FeatureCard } from "@/components/landing/feature-card";
 import { CategoryCard } from "@/components/landing/category-card";
 import { ProductCarousel } from "@/components/landing/product-carousel";
-import { FAQAccordion } from "@/components/landing/faq-accordion";
+import { FAQAccordion } from "@/components/shared/faq-accordion";
 import { TestimonialCard } from "@/components/landing/testimonial-card";
 import { CTASection } from "@/components/landing/cta-section";
 import { NewsletterSection } from "@/components/landing/newsletter-section";

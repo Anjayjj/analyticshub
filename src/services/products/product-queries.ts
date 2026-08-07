@@ -4,9 +4,6 @@ import {
   ProductListResponse,
   ProductWithRelations,
   ProductCardData,
-  CategoryWithCount,
-  TagWithCount,
-  CollectionWithCount,
 } from "@/types/products";
 import { PRODUCT_STATUS, PRODUCT_VISIBILITY } from "@/constants/products";
 
@@ -233,82 +230,6 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
       price: Number(license.price),
     })),
   } as ProductWithRelations;
-}
-
-export async function getCategories(): Promise<CategoryWithCount[]> {
-  const categories = await prisma.category.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    include: {
-      _count: {
-        select: { products: true },
-      },
-      children: {
-        where: { isActive: true },
-        orderBy: { sortOrder: "asc" },
-        include: {
-          _count: {
-            select: { products: true },
-          },
-        },
-      },
-    },
-  });
-
-  return categories;
-}
-
-export async function getTags(): Promise<TagWithCount[]> {
-  const tags = await prisma.tag.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      _count: {
-        select: { productTags: true },
-      },
-    },
-  });
-
-  return tags.map((tag) => ({
-    id: tag.id,
-    name: tag.name,
-    slug: tag.slug,
-    _count: {
-      products: tag._count.productTags,
-    },
-  }));
-}
-
-export async function getCollections(): Promise<CollectionWithCount[]> {
-  const collections = await prisma.collection.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      sortOrder: true,
-      isActive: true,
-      _count: {
-        select: { productCollections: true },
-      },
-    },
-  });
-
-  return collections.map((collection) => ({
-    id: collection.id,
-    name: collection.name,
-    slug: collection.slug,
-    description: collection.description,
-    sortOrder: collection.sortOrder,
-    isActive: collection.isActive,
-    _count: {
-      products: collection._count.productCollections,
-    },
-  }));
 }
 
 export async function searchProducts(query: string, limit = 10): Promise<ProductCardData[]> {

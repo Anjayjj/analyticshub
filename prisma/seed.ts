@@ -3,6 +3,8 @@ import { hash } from "bcrypt";
 
 const prisma = new PrismaClient();
 
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "AnalyticsHub2024!Secure#Admin";
+
 async function main() {
   const permissions = await Promise.all([
     prisma.permission.upsert({
@@ -121,7 +123,7 @@ async function main() {
     },
   });
 
-  const hashedPassword = await hash("admin123456", 12);
+  const hashedPassword = await hash(ADMIN_PASSWORD, 12);
 
   await prisma.user.upsert({
     where: { email: "admin@analyticshub.io" },
