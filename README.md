@@ -261,6 +261,58 @@ The product search supports:
 - Sort options (newest, popular, price, rating, name)
 - Pagination (12 products per page)
 
+## Customer Portal (Dashboard)
+
+The customer portal provides a premium, modern dashboard experience for authenticated users.
+
+### Architecture
+
+- **Feature-based structure**: `src/features/dashboard/` with isolated pages per feature
+- **Reusable components**: `src/components/dashboard/` for shared UI
+- **Server-first**: Pages use Server Components; interactivity isolated in client components
+- **Responsive**: Sidebar collapses on mobile with drawer navigation
+
+### Routes
+
+| Route | Description |
+|-------|-------------|
+| `/dashboard` | Overview with stats, membership, and activity |
+| `/dashboard/templates` | My Templates management |
+| `/dashboard/downloads` | Download history |
+| `/dashboard/favorites` | Saved favorites |
+| `/dashboard/orders` | Orders (placeholder) |
+| `/dashboard/licenses` | Licenses (placeholder) |
+| `/dashboard/support` | Support center (placeholder) |
+| `/dashboard/learning` | Learning center (placeholder) |
+| `/dashboard/profile` | Profile settings |
+| `/dashboard/settings` | Account settings with tabs |
+
+### Components
+
+- `DashboardLayout` - Main layout with sidebar and header
+- `Sidebar` - Collapsible navigation with icons
+- `WorkspaceHeader` - Top bar with breadcrumbs, search, notifications
+- `StatCard` - Statistics card with trend
+- `SectionHeader` - Section title with description and action
+- `EmptyState` - Premium empty state with CTA
+- `SearchBar` - Global search UI with ⌘K shortcut
+- `CommandPalette` - Quick navigation dialog
+- `NotificationDropdown` - Notification center with read/unread
+
+### Database Models
+
+- **Favorite** - User saved products
+- **RecentActivity** - User activity tracking
+- **Notification** - User notifications with read/archive state
+
+### Design Principles
+
+- Clean, minimal interface inspired by Stripe, Vercel, Linear
+- Generous whitespace and strong typography
+- Subtle borders and shadows
+- Dark mode support
+- Keyboard navigation and ARIA labels
+
 ## License
 
 Proprietary - All rights reserved.

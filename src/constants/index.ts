@@ -40,10 +40,61 @@ export const ROUTES = {
   RESET_PASSWORD: "/reset-password",
   PRODUCTS: "/products",
   DASHBOARD: "/dashboard",
+  DASHBOARD_TEMPLATES: "/dashboard/templates",
+  DASHBOARD_DOWNLOADS: "/dashboard/downloads",
+  DASHBOARD_FAVORITES: "/dashboard/favorites",
+  DASHBOARD_ORDERS: "/dashboard/orders",
+  DASHBOARD_LICENSES: "/dashboard/licenses",
+  DASHBOARD_SUPPORT: "/dashboard/support",
+  DASHBOARD_LEARNING: "/dashboard/learning",
   DASHBOARD_PROFILE: "/dashboard/profile",
   DASHBOARD_SETTINGS: "/dashboard/settings",
   ADMIN: "/admin",
 } as const;
+
+export const DASHBOARD_ROUTES = {
+  OVERVIEW: { href: ROUTES.DASHBOARD, label: "Overview", icon: "LayoutDashboard", disabled: false },
+  TEMPLATES: {
+    href: ROUTES.DASHBOARD_TEMPLATES,
+    label: "My Templates",
+    icon: "Package",
+    disabled: false,
+  },
+  DOWNLOADS: {
+    href: ROUTES.DASHBOARD_DOWNLOADS,
+    label: "Downloads",
+    icon: "Download",
+    disabled: false,
+  },
+  FAVORITES: {
+    href: ROUTES.DASHBOARD_FAVORITES,
+    label: "Favorites",
+    icon: "Heart",
+    disabled: false,
+  },
+  ORDERS: { href: ROUTES.DASHBOARD_ORDERS, label: "Orders", icon: "ShoppingBag", disabled: true },
+  LICENSES: {
+    href: ROUTES.DASHBOARD_LICENSES,
+    label: "Licenses",
+    icon: "FileText",
+    disabled: true,
+  },
+  SUPPORT: { href: ROUTES.DASHBOARD_SUPPORT, label: "Support", icon: "HelpCircle", disabled: true },
+  LEARNING: {
+    href: ROUTES.DASHBOARD_LEARNING,
+    label: "Learning Center",
+    icon: "BookOpen",
+    disabled: true,
+  },
+  SETTINGS: {
+    href: ROUTES.DASHBOARD_SETTINGS,
+    label: "Settings",
+    icon: "Settings",
+    disabled: false,
+  },
+} as const;
+
+export type DashboardRouteKey = keyof typeof DASHBOARD_ROUTES;
 
 export const ROLES = {
   SUPER_ADMIN: "SUPER_ADMIN",
