@@ -31,6 +31,9 @@ model User {
   favorites   Favorite[]
   recentActivities RecentActivity[]
   notifications Notification[]
+  orders       Order[]
+  payments     Payment[]
+  invoices     Invoice[]
   cart        Cart?
   downloads   ProductDownload[]
 
@@ -244,6 +247,7 @@ model Product {
   downloads       ProductDownload[]
   wishlists       Wishlist[]
   cartItems       CartItem[]
+  orderItems      OrderItem[]
   productCollections ProductCollection[]
   favorites      Favorite[]
 
@@ -502,6 +506,232 @@ model Notification {
   @@index([userId])
   @@index([isRead])
   @@index([createdAt])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String
+  value       Decimal  @db.Decimal(10, 2)
+  minimumOrder Decimal @db.Decimal(10, 2)
+  maximumDiscount Decimal? @db.Decimal(10, 2)
+  startsAt    DateTime
+  expiresAt   DateTime
+  usageLimit   Int?
+  usageCount   Int      @default(0)
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders Order[]
+
+  @@map("coupons")
+  @@index([code])
+  @@index([status])
+}
+
+model Discount {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String
+  value       Decimal  @db.Decimal(10, 2)
+  minimumOrder Decimal @db.Decimal(10, 2)
+  maximumDiscount Decimal? @db.Decimal(10, 2)
+  startsAt    DateTime
+  expiresAt   DateTime
+  usageLimit   Int?
+  usageCount   Int      @default(0)
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders Order[]
+
+  @@map("discounts")
+  @@index([code])
+  @@index([status])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  userId          String
+  currency        String   @default("USD")
+  subtotal        Decimal  @db.Decimal(10, 2)
+  discount        Decimal  @db.Decimal(10, 2) @default(0)
+  tax             Decimal  @db.Decimal(10, 2) @default(0)
+  total           Decimal  @db.Decimal(10, 2)
+  status          OrderStatus @default(PENDING_PAYMENT)
+  paymentStatus   PaymentStatus @default(PENDING)
+  customerEmail   String
+  customerName    String
+  billingAddress  Json?
+  shippingAddress Json?
+  notes           String?
+  paidAt          DateTime?
+  cancelledAt     DateTime?
+  expiredAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items      OrderItem[]
+  payments   Payment[]
+  invoices   Invoice[]
+  histories  OrderStatusHistory[]
+  couponId   String?
+  coupon     Coupon?           @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  discountId String?
+  discountRef Discount?         @relation(fields: [discountId], references: [id], onDelete: SetNull)
+
+  @@map("orders")
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([orderNumber])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                    String   @id @default(cuid())
+  orderId               String
+  productId             String
+  productTitleSnapshot  String
+  productSlugSnapshot   String
+  unitPrice             Decimal  @db.Decimal(10, 2)
+  quantity              Int      @default(1)
+  subtotal              Decimal  @db.Decimal(10, 2)
+  licenseType           String?
+  versionSnapshot       String?
+  thumbnailSnapshot     String?
+  categorySnapshot      String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@map("order_items")
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String
+  userId          String
+  provider        PaymentProvider
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("USD")
+  status          PaymentStatus @default(PENDING)
+  providerPaymentId String?
+  paymentMethod   String?
+  metadata        Json?
+  expiresAt       DateTime?
+  paidAt          DateTime?
+  failedAt        DateTime?
+  refundedAt      DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  order      Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  events     PaymentEvent[]
+
+  @@map("payments")
+  @@index([orderId])
+  @@index([userId])
+  @@index([providerPaymentId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PaymentEvent {
+  id              String        @id @default(cuid())
+  paymentId       String
+  provider        PaymentProvider
+  eventId         String
+  eventType       String
+  payload         Json?
+  metadata        Json?
+  receivedAt      DateTime      @default(now())
+  processedAt     DateTime?
+  processingStatus String      @default("RECEIVED")
+  errorMessage    String?
+  isProcessed     Boolean       @default(false)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, eventId])
+  @@map("payment_events")
+  @@index([paymentId])
+  @@index([isProcessed])
+  @@index([receivedAt])
+}
+
+model Invoice {
+  id              String   @id @default(cuid())
+  orderId         String   @unique
+  userId          String
+  invoiceNumber   String   @unique
+  subtotal        Decimal  @db.Decimal(10, 2)
+  discount        Decimal  @db.Decimal(10, 2) @default(0)
+  tax             Decimal  @db.Decimal(10, 2) @default(0)
+  total           Decimal  @db.Decimal(10, 2)
+  currency        String   @default("USD")
+  status          String   @default("PENDING")
+  issuedAt        DateTime @default(now())
+  paidAt          DateTime?
+  cancelledAt     DateTime?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("invoices")
+  @@index([orderId])
+  @@index([userId])
+  @@index([invoiceNumber])
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  notes     String?
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_histories")
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_PROCESSING
+  PAID
+  PAYMENT_FAILED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  MIDTRANS
+  XENDIT
+  MANUAL
 }
 
 enum ProductStatus {
