@@ -313,6 +313,71 @@ The customer portal provides a premium, modern dashboard experience for authenti
 - Dark mode support
 - Keyboard navigation and ARIA labels
 
+## Admin CMS
+
+The Admin CMS provides a comprehensive product management system for administrators.
+
+### Architecture
+
+- **Feature-based structure**: `src/features/admin/` with isolated pages and components
+- **Server-side authorization**: All admin routes protected by `requireAdmin()` utility
+- **Audit logging**: All sensitive operations logged to `AuditLog` model
+- **Validation**: Zod schemas for all admin forms
+
+### Routes
+
+| Route | Description |
+|-------|-------------|
+| `/admin` | Overview dashboard with real stats |
+| `/admin/products` | Product list with table view |
+| `/admin/products/new` | Create new product |
+| `/admin/products/[id]/edit` | Edit existing product |
+| `/admin/categories` | Category management |
+| `/admin/tags` | Tag management |
+| `/admin/collections` | Collection management |
+| `/admin/orders` | Orders (placeholder) |
+| `/admin/settings` | Settings (placeholder) |
+
+### Product Status Lifecycle
+
+```
+DRAFT → PUBLISHED → UNPUBLISHED → PUBLISHED → ARCHIVED → DRAFT
+              ↓              ↓           ↓
+           TRASHED ←──────────────────┘
+```
+
+### Security
+
+- All admin routes require `ADMIN` or `SUPER_ADMIN` role
+- Server-side authorization on all actions
+- Audit logging for all CRUD operations
+- Middleware protection for `/admin/*` routes
+
+### Components
+
+- `AdminLayoutClient` - Main layout with collapsible sidebar
+- `AdminOverviewPage` - Dashboard with real statistics
+- `AdminProductsPage` - Product list with table
+- `AdminProductNewPage` - Product creation form
+- `AdminProductEditPage` - Product editing form
+- `AdminCategoriesPage` - Category management
+- `AdminTagsPage` - Tag management
+- `AdminCollectionsPage` - Collection management
+
+### Server Actions
+
+- `createProduct` - Create new product with validation
+- `updateProduct` - Update existing product
+- `deleteProduct` - Soft delete product
+- `createCategory` - Create category
+- `createTag` - Create tag
+- `createCollection` - Create collection
+
+### Database Changes
+
+- Added `UNPUBLISHED` to `ProductStatus` enum
+- All existing `DELETED` products should be migrated to `TRASHED`
+
 ## Engineering Constitution
 
 The Engineering Constitution is the single source of truth for all technical decisions in AnalyticsHub.

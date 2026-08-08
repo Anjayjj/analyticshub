@@ -507,8 +507,9 @@ model Notification {
 enum ProductStatus {
   DRAFT
   PUBLISHED
+  UNPUBLISHED
   ARCHIVED
-  DELETED
+  TRASHED
 }
 
 enum ProductVisibility {
