@@ -8,6 +8,11 @@ export const env = {
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || "noreply@analyticshub.io",
+  PAYMENT_PROVIDER: process.env.PAYMENT_PROVIDER || "MANUAL",
+  MIDTRANS_SERVER_KEY: process.env.MIDTRANS_SERVER_KEY || "",
+  MIDTRANS_CLIENT_KEY: process.env.MIDTRANS_CLIENT_KEY || "",
+  XENDIT_SECRET_KEY: process.env.XENDIT_SECRET_KEY || "",
+  WEBHOOK_SECRET: process.env.WEBHOOK_SECRET || "",
 } as const;
 
 export const isDevelopment = env.NODE_ENV === "development";

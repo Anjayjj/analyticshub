@@ -7,6 +7,7 @@ export const ADMIN_ROUTES = {
   TAGS: "/admin/tags",
   COLLECTIONS: "/admin/collections",
   ORDERS: "/admin/orders",
+  ORDERS_DETAIL: "/admin/orders/[id]",
   SETTINGS: "/admin/settings",
 } as const;
 
@@ -16,7 +17,7 @@ export const ADMIN_SIDEBAR_ITEMS = [
   { label: "Categories", href: ADMIN_ROUTES.CATEGORIES, icon: "FolderTree", disabled: false, badge: undefined },
   { label: "Tags", href: ADMIN_ROUTES.TAGS, icon: "Tags", disabled: false, badge: undefined },
   { label: "Collections", href: ADMIN_ROUTES.COLLECTIONS, icon: "Library", disabled: false, badge: undefined },
-  { label: "Orders", href: ADMIN_ROUTES.ORDERS, icon: "ShoppingBag", disabled: true, badge: "Soon" },
+  { label: "Orders", href: ADMIN_ROUTES.ORDERS, icon: "ShoppingBag", disabled: false, badge: undefined },
   { label: "Customers", href: "#", icon: "Users", disabled: true, badge: "Soon" },
   { label: "Analytics", href: "#", icon: "BarChart3", disabled: true, badge: "Soon" },
   { label: "Settings", href: ADMIN_ROUTES.SETTINGS, icon: "Settings", disabled: false, badge: undefined },
@@ -55,4 +56,6 @@ export const AUDIT_ACTIONS = {
   CREATE_COLLECTION: "CREATE_COLLECTION",
   UPDATE_COLLECTION: "UPDATE_COLLECTION",
   DELETE_COLLECTION: "DELETE_COLLECTION",
+  VIEW_ORDER: "VIEW_ORDER",
+  UPDATE_ORDER_STATUS: "UPDATE_ORDER_STATUS",
 } as const;
