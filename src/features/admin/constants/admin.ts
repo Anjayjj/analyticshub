@@ -8,6 +8,9 @@ export const ADMIN_ROUTES = {
   COLLECTIONS: "/admin/collections",
   ORDERS: "/admin/orders",
   ORDERS_DETAIL: "/admin/orders/[id]",
+  DOWNLOADS: "/admin/downloads",
+  LICENSES: "/admin/licenses",
+  LICENSES_DETAIL: "/admin/licenses/[id]",
   SETTINGS: "/admin/settings",
 } as const;
 
@@ -18,6 +21,8 @@ export const ADMIN_SIDEBAR_ITEMS = [
   { label: "Tags", href: ADMIN_ROUTES.TAGS, icon: "Tags", disabled: false, badge: undefined },
   { label: "Collections", href: ADMIN_ROUTES.COLLECTIONS, icon: "Library", disabled: false, badge: undefined },
   { label: "Orders", href: ADMIN_ROUTES.ORDERS, icon: "ShoppingBag", disabled: false, badge: undefined },
+  { label: "Downloads", href: ADMIN_ROUTES.DOWNLOADS, icon: "Download", disabled: false, badge: undefined },
+  { label: "Licenses", href: ADMIN_ROUTES.LICENSES, icon: "Key", disabled: false, badge: undefined },
   { label: "Customers", href: "#", icon: "Users", disabled: true, badge: "Soon" },
   { label: "Analytics", href: "#", icon: "BarChart3", disabled: true, badge: "Soon" },
   { label: "Settings", href: ADMIN_ROUTES.SETTINGS, icon: "Settings", disabled: false, badge: undefined },

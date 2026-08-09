@@ -58,8 +58,13 @@ export interface ProductWithRelations {
     size: string | null;
     mimeType: string | null;
     fileType: ProductFileTypeType;
-    version: string | null;
+    versionId: string | null;
     isPrimary: boolean;
+    isActive: boolean;
+    originalFileName: string | null;
+    storageProvider: string;
+    storageKey: string;
+    checksum: string | null;
   }[];
   versions: {
     id: string;
@@ -67,6 +72,10 @@ export interface ProductWithRelations {
     changelog: string | null;
     fileUrl: string | null;
     fileSize: string | null;
+    storageProvider: string | null;
+    storageKey: string | null;
+    checksum: string | null;
+    isActive: boolean;
     releasedAt: Date;
   }[];
   licenses: {

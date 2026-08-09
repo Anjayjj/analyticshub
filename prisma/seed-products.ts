@@ -645,7 +645,8 @@ async function main() {
         size: productData.fileSize,
         mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         fileType: "EXCEL",
-        version: productData.version,
+        storageKey: `products/${product.id}/files/${productData.slug}.xlsx`,
+        originalFileName: `${productData.title}.xlsx`,
         isPrimary: true,
       },
     });

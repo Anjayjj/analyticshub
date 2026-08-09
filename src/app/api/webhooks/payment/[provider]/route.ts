@@ -4,6 +4,8 @@ import { getPaymentProvider } from "@/features/payment/factory/payment-provider-
 import { PaymentService } from "@/features/order/services/payment-service";
 import { OrderService } from "@/features/order/services/order-service";
 import { OrderStateMachine } from "@/features/order/services/order-state-machine";
+import { EntitlementService } from "@/features/entitlement/services/entitlement-service";
+import { LicenseService } from "@/features/license/services/license-service";
 
 export async function POST(
   request: Request,
@@ -70,6 +72,8 @@ export async function POST(
             if (order && OrderStateMachine.canTransition(order.status, "PAID")) {
               await OrderService.transitionOrderStatus(payment.orderId, "PAID", "Payment verified via webhook");
               await OrderService.markOrderAsPaid(payment.orderId, payment.id);
+              await EntitlementService.createEntitlementFromOrder(payment.orderId);
+              await LicenseService.createLicenseForOrder(payment.orderId);
             }
           });
         } else if (fraudStatus === "challenge") {
@@ -97,6 +101,8 @@ export async function POST(
           if (order && OrderStateMachine.canTransition(order.status, "PAID")) {
             await OrderService.transitionOrderStatus(payment.orderId, "PAID", "Payment verified via webhook");
             await OrderService.markOrderAsPaid(payment.orderId, payment.id);
+            await EntitlementService.createEntitlementFromOrder(payment.orderId);
+            await LicenseService.createLicenseForOrder(payment.orderId);
           }
         });
       } else if (xenditStatus === "expired") {
