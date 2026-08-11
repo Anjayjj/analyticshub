@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,50 +10,54 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Bell, Archive } from "lucide-react";
+import { Bell } from "lucide-react";
+import Link from "next/link";
 
 interface Notification {
   id: string;
   title: string;
   message: string;
   isRead: boolean;
-  createdAt: Date;
+  createdAt: string;
+  data?: Record<string, unknown>;
 }
 
-const mockNotifications: Notification[] = [
-  {
-    id: "1",
-    title: "New Template Available",
-    message: "Check out our new Finance Dashboard template.",
-    isRead: false,
-    createdAt: new Date(),
-  },
-  {
-    id: "2",
-    title: "Update Available",
-    message: "A new version of your purchased template is available.",
-    isRead: false,
-    createdAt: new Date(),
-  },
-  {
-    id: "3",
-    title: "Welcome to AnalyticsHub",
-    message: "Thanks for joining! Explore our marketplace.",
-    isRead: true,
-    createdAt: new Date(),
-  },
-];
-
 export function NotificationDropdown() {
-  const [notifications, setNotifications] = useState(mockNotifications);
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const markAsRead = (id: string) => {
-    setNotifications(notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
-  };
+  useEffect(() => {
+    async function loadNotifications() {
+      try {
+        const response = await fetch("/api/notifications?limit=5");
+        if (response.ok) {
+          const data = await response.json();
+          setNotifications(data.notifications || []);
+          setUnreadCount(data.unreadCount || 0);
+        }
+      } catch {
+        // Silently handle error
+      } finally {
+        setLoading(false);
+      }
+    }
 
-  const archiveAll = () => {
-    setNotifications(notifications.map((n) => ({ ...n, isArchived: true })));
+    loadNotifications();
+  }, []);
+
+  const markAsRead = async (id: string) => {
+    try {
+      await fetch(`/api/notifications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "read" }),
+      });
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      // Silently handle error
+    }
   };
 
   return (
@@ -74,7 +78,9 @@ export function NotificationDropdown() {
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {notifications.length === 0 ? (
+        {loading ? (
+          <div className="text-muted-foreground p-4 text-center text-sm">Loading...</div>
+        ) : notifications.length === 0 ? (
           <div className="text-muted-foreground p-4 text-center text-sm">No notifications</div>
         ) : (
           notifications.map((notification) => (
@@ -90,13 +96,17 @@ export function NotificationDropdown() {
                 )}
               </div>
               <p className="text-muted-foreground text-xs">{notification.message}</p>
+              <p className="text-muted-foreground text-xs">
+                {new Date(notification.createdAt).toLocaleDateString()}
+              </p>
             </DropdownMenuItem>
           ))
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={archiveAll} className="cursor-pointer">
-          <Archive className="mr-2 h-4 w-4" />
-          Archive all
+        <DropdownMenuItem>
+          <Link href="/dashboard/notifications" className="cursor-pointer">
+            View all notifications
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

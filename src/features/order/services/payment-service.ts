@@ -164,32 +164,6 @@ export class PaymentService {
       throw error;
     }
   }
-
-  static async createInvoice(order: any) {
-    return prisma.invoice.create({
-      data: {
-        orderId: order.id,
-        userId: order.userId,
-        invoiceNumber: `INV-${order.orderNumber}`,
-        subtotal: order.subtotal,
-        discount: order.discount,
-        tax: order.tax,
-        total: order.total,
-        currency: order.currency,
-        status: "PENDING",
-      },
-      include: {
-        order: true,
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-          },
-        },
-      },
-    });
-  }
 }
 
 export const createPayment = PaymentService.createPayment;
@@ -197,7 +171,6 @@ export const getPaymentById = PaymentService.getPaymentById;
 export const getPaymentByOrderId = PaymentService.getPaymentByOrderId;
 export const updatePaymentStatus = PaymentService.updatePaymentStatus;
 export const recordPaymentEvent = PaymentService.recordPaymentEvent;
-export const createInvoice = PaymentService.createInvoice;
 
 export function generateOrderNumber(): string {
   const timestamp = Date.now().toString(36).toUpperCase();

@@ -134,6 +134,9 @@ export class OrderService {
         },
         payments: true,
         histories: true,
+        invoices: true,
+        licenses: true,
+        entitlements: true,
         user: {
           select: {
             id: true,
@@ -178,6 +181,9 @@ export class OrderService {
         },
         payments: true,
         histories: true,
+        invoices: true,
+        licenses: true,
+        entitlements: true,
       },
       orderBy: { createdAt: "desc" },
     });

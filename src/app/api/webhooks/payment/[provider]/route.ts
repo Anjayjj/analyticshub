@@ -6,6 +6,9 @@ import { OrderService } from "@/features/order/services/order-service";
 import { OrderStateMachine } from "@/features/order/services/order-state-machine";
 import { EntitlementService } from "@/features/entitlement/services/entitlement-service";
 import { LicenseService } from "@/features/license/services/license-service";
+import { InvoiceService } from "@/features/invoice/services/invoice-service";
+import { EmailService } from "@/features/email/services/email-service";
+import { ResendEmailProvider } from "@/features/email/providers/resend-email-provider";
 
 export async function POST(
   request: Request,
@@ -74,6 +77,43 @@ export async function POST(
               await OrderService.markOrderAsPaid(payment.orderId, payment.id);
               await EntitlementService.createEntitlementFromOrder(payment.orderId);
               await LicenseService.createLicenseForOrder(payment.orderId);
+              
+              const order = await OrderService.getOrderById(payment.orderId);
+              if (order) {
+                const invoiceService = new InvoiceService(prisma);
+                const emailService = new EmailService({
+                  provider: new ResendEmailProvider(
+                    process.env.RESEND_API_KEY || "",
+                    process.env.EMAIL_FROM || "noreply@example.com"
+                  ),
+                  platformName: process.env.NEXT_PUBLIC_APP_NAME || "Digital Platform",
+                  supportEmail: process.env.SUPPORT_EMAIL || "support@example.com",
+                  defaultFrom: process.env.EMAIL_FROM || "noreply@example.com",
+                });
+                
+                try {
+                  await invoiceService.createInvoice({
+                    orderId: payment.orderId,
+                    userId: payment.userId,
+                    billingName: order.customerName,
+                    billingEmail: order.customerEmail,
+                    billingAddress: order.billingAddress as Record<string, unknown>,
+                  });
+                } catch (invoiceError) {
+                  console.error("Invoice creation failed:", invoiceError);
+                }
+                
+                try {
+                  await emailService.sendNotificationEmail(
+                    payment.userId,
+                    "PAYMENT_SUCCESS",
+                    "payment_success",
+                    { orderNumber: order.orderNumber }
+                  );
+                } catch (emailError) {
+                  console.error("Payment success email failed:", emailError);
+                }
+              }
             }
           });
         } else if (fraudStatus === "challenge") {
@@ -96,14 +136,51 @@ export async function POST(
       const xenditStatus = transactionStatus;
       if (xenditStatus === "paid") {
         await prisma.$transaction(async (_tx) => {
-          await PaymentService.updatePaymentStatus(payment.id, "SUCCESS", webhookPayload.payload.id as string);
-          const order = await OrderService.getOrderById(payment.orderId);
-          if (order && OrderStateMachine.canTransition(order.status, "PAID")) {
-            await OrderService.transitionOrderStatus(payment.orderId, "PAID", "Payment verified via webhook");
-            await OrderService.markOrderAsPaid(payment.orderId, payment.id);
-            await EntitlementService.createEntitlementFromOrder(payment.orderId);
-            await LicenseService.createLicenseForOrder(payment.orderId);
-          }
+            await PaymentService.updatePaymentStatus(payment.id, "SUCCESS", webhookPayload.payload.id as string);
+            const order = await OrderService.getOrderById(payment.orderId);
+            if (order && OrderStateMachine.canTransition(order.status, "PAID")) {
+              await OrderService.transitionOrderStatus(payment.orderId, "PAID", "Payment verified via webhook");
+              await OrderService.markOrderAsPaid(payment.orderId, payment.id);
+              await EntitlementService.createEntitlementFromOrder(payment.orderId);
+              await LicenseService.createLicenseForOrder(payment.orderId);
+              
+              const updatedOrder = await OrderService.getOrderById(payment.orderId);
+              if (updatedOrder) {
+                const invoiceService = new InvoiceService(prisma);
+                const emailService = new EmailService({
+                  provider: new ResendEmailProvider(
+                    process.env.RESEND_API_KEY || "",
+                    process.env.EMAIL_FROM || "noreply@example.com"
+                  ),
+                  platformName: process.env.NEXT_PUBLIC_APP_NAME || "Digital Platform",
+                  supportEmail: process.env.SUPPORT_EMAIL || "support@example.com",
+                  defaultFrom: process.env.EMAIL_FROM || "noreply@example.com",
+                });
+                
+                try {
+                  await invoiceService.createInvoice({
+                    orderId: payment.orderId,
+                    userId: payment.userId,
+                    billingName: updatedOrder.customerName,
+                    billingEmail: updatedOrder.customerEmail,
+                    billingAddress: updatedOrder.billingAddress as Record<string, unknown>,
+                  });
+                } catch (invoiceError) {
+                  console.error("Invoice creation failed:", invoiceError);
+                }
+                
+                try {
+                  await emailService.sendNotificationEmail(
+                    payment.userId,
+                    "PAYMENT_SUCCESS",
+                    "payment_success",
+                    { orderNumber: updatedOrder.orderNumber }
+                  );
+                } catch (emailError) {
+                  console.error("Payment success email failed:", emailError);
+                }
+              }
+            }
         });
       } else if (xenditStatus === "expired") {
         await prisma.$transaction(async (_tx) => {
