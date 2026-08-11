@@ -39,6 +39,10 @@ model User {
   downloads    Download[]
   notificationPreferences NotificationPreference[]
   cart        Cart?
+  leads       Lead[] @relation("UserLeads")
+  assignedLeads Lead[] @relation("AssignedLeads")
+  consultations Consultation[]
+  serviceRequests ServiceRequest[]
 
   @@map("users")
   @@index([email])
@@ -930,6 +934,139 @@ enum ProductLicenseType {
   SUBSCRIPTION
 }
 
+model Lead {
+  id              String           @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  company         String?
+  jobTitle        String?
+  source          LeadSource       @default(UNKNOWN)
+  status          LeadStatus       @default(NEW)
+  score           Int              @default(0)
+  scoreCategory   LeadScoreCategory @default(COLD)
+  notes           String?
+  consentGiven    Boolean          @default(false)
+  consentAt       DateTime?
+  consentVersion  String?
+  lastContactAt   DateTime?
+  assignedTo      String?
+  userId          String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user        User?           @relation("UserLeads", fields: [userId], references: [id], onDelete: SetNull)
+  assignedUser User?          @relation("AssignedLeads", fields: [assignedTo], references: [id], onDelete: SetNull)
+  consultations Consultation[]
+  serviceRequests ServiceRequest[]
+  activities  LeadActivity[]
+  notes_lead  LeadNote[]
+
+  @@map("leads")
+  @@index([email])
+  @@index([status])
+  @@index([source])
+  @@index([score])
+  @@index([assignedTo])
+  @@index([createdAt])
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  userId    String
+  content   String
+  isInternal Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@map("lead_notes")
+  @@index([leadId])
+  @@index([userId])
+}
+
+model LeadActivity {
+  id        String     @id @default(cuid())
+  leadId    String
+  userId    String?
+  type      ActivityType
+  title     String
+  description String?
+  metadata  Json?
+  createdAt DateTime   @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@map("lead_activities")
+  @@index([leadId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model ConsultationType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  duration    Int
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  consultations Consultation[]
+
+  @@map("consultation_types")
+}
+
+model Consultation {
+  id          String           @id @default(cuid())
+  leadId      String
+  userId      String?
+  typeId      String
+  status      ConsultationStatus @default(REQUESTED)
+  scheduledAt DateTime
+  duration    Int
+  timezone    String
+  notes       String?
+  meetingUrl  String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  lead    Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type    ConsultationType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+
+  @@map("consultations")
+  @@index([leadId])
+  @@index([userId])
+  @@index([typeId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+model ServiceRequest {
+  id          String             @id @default(cuid())
+  leadId      String
+  userId      String?
+  serviceType String
+  description String?
+  budgetRange String?
+  timeline    String?
+  status      ServiceRequestStatus @default(NEW)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("service_requests")
+  @@index([leadId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
 enum EntitlementStatus {
   ACTIVE
   EXPIRED
@@ -974,4 +1111,66 @@ enum InvoiceStatus {
   PAID
   VOID
   REFUNDED
+}
+
+enum LeadSource {
+  WEBSITE
+  FREE_TEMPLATE
+  PREMIUM_TEMPLATE
+  BLOG
+  SEO
+  SOCIAL_MEDIA
+  REFERRAL
+  CONSULTATION
+  WHATSAPP
+  EMAIL
+  UNKNOWN
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum LeadScoreCategory {
+  COLD
+  WARM
+  HOT
+  QUALIFIED
+}
+
+enum ConsultationStatus {
+  REQUESTED
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ServiceRequestStatus {
+  NEW
+  REVIEWING
+  CONTACTED
+  QUOTED
+  ACCEPTED
+  REJECTED
+  COMPLETED
+}
+
+enum ActivityType {
+  NOTE
+  EMAIL
+  CALL
+  WHATSAPP
+  MEETING
+  STATUS_CHANGE
+  PURCHASE
+  BOOKING
 }
